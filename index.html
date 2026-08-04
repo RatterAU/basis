@@ -3,387 +3,391 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BASIS — options cost-basis calculator</title>
-<meta name="description" content="Average down a 0DTE options position and see exactly what it costs you. Weighted average cost, live what-if buys, and the contracts needed to hit a target average.">
+<title>BASIS — cost basis for options</title>
+<meta name="description" content="Average down an options position and see exactly what it costs. Contract-weighted cost basis, the next buy modelled before you take it, and the size needed to reach a target average.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230B5FD0'/><path d='M7 21h18' stroke='white' stroke-width='2.6' stroke-linecap='round'/><path d='M9 16.5l5-6 4 4 5-6' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230B1220'/><path d='M6 22c6 0 5-11 14-11' stroke='%235C9BFF' stroke-width='2.4' fill='none' stroke-linecap='round'/><path d='M6 25.5h20' stroke='%235C9BFF' stroke-opacity='.35' stroke-width='1.4' stroke-linecap='round' stroke-dasharray='2 3'/></svg>">
 <style>
   :root {
-    --bg:#F4F6F9; --surface:#FFFFFF; --sunk:#F7F8FA; --line:#E2E6EC; --line-soft:#EDF0F4;
-    --ink:#0E1116; --ink-2:#414954; --muted:#6B7482;
-    --accent:#0B5FD0; --accent-soft:#0B5FD012; --accent-line:#0B5FD033;
-    --up:#0E7A4B; --up-soft:#0E7A4B14; --down:#C1362B; --down-soft:#C1362B14;
-    --warn:#9A6300;
-    --shadow:0 1px 2px rgba(14,17,22,.05), 0 8px 24px -14px rgba(14,17,22,.22);
-    --radius:14px;
+    color-scheme: light;
+    --paper:#FBFAF8; --ink:#101317; --ink-2:#3A414B; --ink-3:#6E7783; --ink-4:#9AA2AC;
+    --rule:#E4E1DB; --rule-2:#EFEDE8; --wash:#F4F2EE;
+    --accent:#0B4FC4; --accent-2:#0B4FC410; --accent-3:#0B4FC426;
+    --up:#0C6B45; --down:#B33325;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
-    --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --gut: 40px;
   }
   html[data-theme="dark"] {
-    --bg:#0E1116; --surface:#171C25; --sunk:#131822; --line:#2A303A; --line-soft:#20262F;
-    --ink:#F4F6F9; --ink-2:#C8CED8; --muted:#8A93A1;
-    --accent:#5C9BFF; --accent-soft:#5C9BFF14; --accent-line:#5C9BFF3d;
-    --up:#3DBE85; --up-soft:#3DBE8518; --down:#F0766B; --down-soft:#F0766B18;
-    --warn:#D8A23C;
-    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+    color-scheme: dark;
+    --paper:#0B0D11; --ink:#F2F4F7; --ink-2:#C3C9D2; --ink-3:#868F9C; --ink-4:#5C6470;
+    --rule:#1E232B; --rule-2:#171B21; --wash:#12161B;
+    --accent:#6EA5FF; --accent-2:#6EA5FF12; --accent-3:#6EA5FF33;
+    --up:#3FBE87; --down:#F07C6E;
   }
   @media (prefers-color-scheme: dark) {
     html[data-theme="auto"] {
-      --bg:#0E1116; --surface:#171C25; --sunk:#131822; --line:#2A303A; --line-soft:#20262F;
-      --ink:#F4F6F9; --ink-2:#C8CED8; --muted:#8A93A1;
-      --accent:#5C9BFF; --accent-soft:#5C9BFF14; --accent-line:#5C9BFF3d;
-      --up:#3DBE85; --up-soft:#3DBE8518; --down:#F0766B; --down-soft:#F0766B18;
-      --warn:#D8A23C;
-      --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+      color-scheme: dark;
+      --paper:#0B0D11; --ink:#F2F4F7; --ink-2:#C3C9D2; --ink-3:#868F9C; --ink-4:#5C6470;
+      --rule:#1E232B; --rule-2:#171B21; --wash:#12161B;
+      --accent:#6EA5FF; --accent-2:#6EA5FF12; --accent-3:#6EA5FF33;
+      --up:#3FBE87; --down:#F07C6E;
     }
   }
 
   * { box-sizing:border-box; }
-  html, body { margin:0; padding:0; }
+  html { -webkit-text-size-adjust:100%; }
   body {
-    background:var(--bg); color:var(--ink);
-    font-family:var(--sans); font-size:15px; line-height:1.5;
-    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-    padding:0 20px calc(56px + env(safe-area-inset-bottom));
+    margin:0; background:var(--paper); color:var(--ink);
+    font-family:var(--sans); font-size:15px; line-height:1.55;
+    -webkit-font-smoothing:antialiased; font-synthesis:none;
+    padding:0 var(--gut) calc(64px + env(safe-area-inset-bottom));
   }
-  .num { font-family:var(--mono); font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1; }
+  .num { font-family:var(--mono); font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1, "ss01" 1; letter-spacing:-.01em; }
+  .wrap { max-width:1240px; margin:0 auto; }
 
-  .wrap { max-width:1180px; margin:0 auto; }
+  /* ── masthead ────────────────────────────────────────────── */
+  .masthead { display:flex; align-items:flex-end; gap:26px; padding:38px 0 16px; }
+  .wordmark { font-family:var(--mono); font-size:19px; font-weight:600; letter-spacing:.36em; line-height:1; }
+  .wordmark i { font-style:normal; color:var(--accent); }
+  .kicker { font-size:13px; color:var(--ink-3); letter-spacing:.01em; padding-bottom:1px; }
+  .masthead .fill { flex:1; }
+  .switch { display:flex; gap:2px; align-items:center; }
+  .switch button {
+    font:inherit; font-size:10.5px; font-weight:600; letter-spacing:.14em; text-transform:uppercase;
+    border:0; background:none; color:var(--ink-4); padding:4px 8px 5px; cursor:pointer;
+    border-bottom:1.5px solid transparent; transition:color .15s, border-color .15s;
+  }
+  .switch button:hover { color:var(--ink-2); }
+  .switch button[aria-pressed="true"] { color:var(--ink); border-bottom-color:var(--accent); }
+  .rule-top { height:1px; background:var(--ink); opacity:.85; }
 
-  /* ---------- masthead ---------- */
-  header {
-    display:flex; align-items:baseline; gap:16px; flex-wrap:wrap;
-    padding:26px 0 20px; border-bottom:1px solid var(--line);
+  /* ── grid ────────────────────────────────────────────────── */
+  main { display:grid; grid-template-columns:minmax(0,1fr) 1px minmax(0,.88fr); }
+  .spine { background:var(--rule); }
+  .col { min-width:0; }
+  .col.left  { padding:0 46px 0 0; }
+  .col.right { padding:0 0 0 46px; }
+  @media (max-width:1000px) {
+    main { grid-template-columns:1fr; }
+    .spine { display:none; }
+    .col.left, .col.right { padding:0; }
+    .col.right { border-top:1px solid var(--rule); margin-top:16px; }
   }
-  .mark { font-family:var(--mono); font-size:22px; font-weight:700; letter-spacing:.22em; }
-  .mark .dot { color:var(--accent); }
-  .tag { color:var(--muted); font-size:13.5px; }
-  header .spacer { flex:1 1 40px; }
-  .theme {
-    display:flex; border:1px solid var(--line); border-radius:999px; padding:2px; background:var(--surface);
-  }
-  .theme button {
-    font:inherit; font-size:11px; font-weight:600; letter-spacing:.09em; text-transform:uppercase;
-    border:0; background:none; color:var(--muted); padding:5px 11px; border-radius:999px; cursor:pointer;
-  }
-  .theme button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent); }
-  .theme button:hover { color:var(--ink); }
 
-  /* ---------- layout ---------- */
-  main { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:22px; padding-top:22px; align-items:start; }
-  @media (max-width:940px) { main { grid-template-columns:1fr; } }
-  .col { display:flex; flex-direction:column; gap:22px; min-width:0; }
+  /* ── section headings ────────────────────────────────────── */
+  .sec { padding:28px 0 34px; }
+  .sec + .sec { border-top:1px solid var(--rule-2); }
+  .sec-h { display:flex; align-items:baseline; gap:12px; margin-bottom:22px; }
+  .sec-h .idx { font-family:var(--mono); font-size:10.5px; font-weight:600; color:var(--accent); letter-spacing:.1em; }
+  .sec-h h2 { margin:0; font-size:11px; font-weight:700; letter-spacing:.19em; text-transform:uppercase; color:var(--ink-2); }
+  .sec-h .aside { margin-left:auto; font-size:12px; color:var(--ink-4); }
 
-  section {
-    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-    box-shadow:var(--shadow); overflow:hidden;
-  }
-  .head {
-    display:flex; align-items:center; gap:10px; padding:13px 18px; border-bottom:1px solid var(--line-soft);
-  }
-  .head h2 {
-    margin:0; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
-  }
-  .head .note { margin-left:auto; font-size:12px; color:var(--muted); }
-  .body { padding:16px 18px 18px; }
+  /* ── the number ──────────────────────────────────────────── */
+  .headline { display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  .headline .fig { font-family:var(--mono); font-size:72px; font-weight:500; line-height:.92; letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+  .headline .fig .tail { color:var(--ink-4); }
+  .headline .fig .sym { color:var(--ink-3); font-size:.56em; vertical-align:.34em; letter-spacing:0; margin-right:.06em; }
+  .headline .of { font-size:13.5px; color:var(--ink-3); }
+  .headline .of b { color:var(--ink); font-weight:500; }
 
-  /* ---------- ledger ---------- */
-  table { width:100%; border-collapse:collapse; table-layout:fixed; }
-  thead th {
-    font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted);
-    text-align:right; padding:0 12px 8px; white-space:nowrap;
-  }
-  thead th:first-child { text-align:left; padding-left:18px; width:34px; }
-  thead th:last-child { width:38px; padding-right:14px; }
-  tbody tr { border-top:1px solid var(--line-soft); }
-  tbody tr.ghost td { color:var(--muted); }
-  td { padding:0; }
-  td.n { padding-left:18px; font-family:var(--mono); font-size:12px; color:var(--muted); }
-  td.cost, td.wt { text-align:right; padding-right:12px; font-family:var(--mono); font-size:13.5px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
-  td.wt { color:var(--muted); font-size:12.5px; }
-  .cell input {
-    width:100%; border:0; background:none; color:var(--ink); font-family:var(--mono);
-    font-size:15px; font-variant-numeric:tabular-nums; text-align:right;
-    padding:11px 12px; outline:0; border-radius:6px; -moz-appearance:textfield;
-  }
-  .cell input::-webkit-outer-spin-button, .cell input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-  .cell input:focus { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent-line); }
-  .cell input:invalid, input.bad { color:var(--down); }
-  .kill {
-    border:0; background:none; color:var(--muted); cursor:pointer; font-size:17px; line-height:1;
-    padding:6px 10px; border-radius:6px; opacity:.45;
-  }
-  tbody tr:hover .kill { opacity:1; }
-  .kill:hover { color:var(--down); background:var(--down-soft); }
-  /* narrow: the weight column is the first thing that can go */
-  @media (max-width:600px) {
-    body { padding-left:14px; padding-right:14px; }
-    thead th:first-child, td.n { padding-left:12px; }
-    thead th:nth-child(5), td.wt { display:none; }
-    thead th, td.cost { padding-right:8px; }
-    .cell input { padding-left:6px; padding-right:8px; }
-    .head, .body, .hero, .ledger-foot { padding-left:14px; padding-right:14px; }
-    .hero .big { font-size:38px; }
-    header { padding-top:20px; }
-  }
-  .ledger-foot { display:flex; gap:10px; align-items:center; padding:12px 18px; border-top:1px solid var(--line-soft); background:var(--sunk); }
+  /* composition of the basis, one segment per fill */
+  .comp { display:flex; gap:2px; height:5px; margin:22px 0 0; }
+  .comp span { background:var(--accent); border-radius:1px; min-width:2px; transition:opacity .2s; }
+  .comp.empty { background:var(--rule-2); border-radius:1px; }
+  .comp-key { display:flex; justify-content:space-between; margin-top:7px; font-size:11px; color:var(--ink-4); }
 
-  button.btn {
-    font:inherit; font-size:13px; font-weight:600; border:1px solid var(--line); background:var(--surface);
-    color:var(--ink); border-radius:9px; padding:7px 13px; cursor:pointer;
-  }
-  button.btn:hover { border-color:var(--accent-line); color:var(--accent); }
-  button.btn.quiet { border-color:transparent; background:none; color:var(--muted); }
-  button.btn.quiet:hover { color:var(--down); }
-  button.btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  html[data-theme="dark"] button.btn.primary { color:#0E1116; }
-  @media (prefers-color-scheme: dark) { html[data-theme="auto"] button.btn.primary { color:#0E1116; } }
-  button.btn.primary:hover { filter:brightness(1.06); color:inherit; }
-  .ledger-foot .spacer { flex:1; }
-
-  /* ---------- the number ---------- */
-  .hero { padding:20px 18px 18px; display:flex; align-items:flex-end; gap:20px; flex-wrap:wrap; }
-  .hero .avg { display:flex; flex-direction:column; gap:2px; }
-  .hero .label { font-size:10px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-  .hero .big { font-family:var(--mono); font-size:44px; font-weight:600; letter-spacing:-.02em; line-height:1.05; font-variant-numeric:tabular-nums; }
-  .hero .big .cents { color:var(--ink-2); }
-  .hero .side { margin-left:auto; text-align:right; font-size:13px; color:var(--muted); }
-  .hero .side b { display:block; font-family:var(--mono); font-size:19px; font-weight:600; color:var(--ink); font-variant-numeric:tabular-nums; }
-
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line-soft); }
-  @media (max-width:560px) { .stats { grid-template-columns:repeat(2,1fr); } }
-  .stat { padding:13px 16px; border-left:1px solid var(--line-soft); }
-  .stat:first-child, .stats.two .stat:nth-child(3) { border-left:0; }
-  @media (max-width:560px) { .stat:nth-child(odd) { border-left:0; } .stat:nth-child(n+3) { border-top:1px solid var(--line-soft); } }
-  .stat .label { font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-  .stat .v { font-family:var(--mono); font-size:18px; font-weight:600; margin-top:3px; font-variant-numeric:tabular-nums; }
-  .stat .sub { font-size:11.5px; color:var(--muted); margin-top:1px; }
+  /* ── figure list ─────────────────────────────────────────── */
+  .figs { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:30px; background:var(--rule-2); border:1px solid var(--rule-2); }
+  @media (max-width:620px) { .figs { grid-template-columns:repeat(2,1fr); } }
+  .fig-cell { background:var(--paper); padding:13px 14px 14px; }
+  .fig-cell .lab { font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-4); }
+  .fig-cell .val { font-family:var(--mono); font-size:19px; font-weight:500; margin-top:5px; font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .fig-cell .sub { font-size:11px; color:var(--ink-4); margin-top:2px; }
   .up { color:var(--up); } .down { color:var(--down); }
 
-  /* ---------- forms ---------- */
-  .fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(112px,1fr)); gap:12px; }
-  .field { display:flex; flex-direction:column; gap:5px; min-width:0; }
-  .field > label { font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-  .input {
-    display:flex; align-items:center; gap:5px; background:var(--sunk);
-    border:1px solid var(--line); border-radius:9px; padding:0 10px;
+  /* ── meta inputs (underline style) ───────────────────────── */
+  .meta { display:flex; flex-wrap:wrap; gap:26px; margin-top:30px; }
+  .u-field { display:flex; flex-direction:column; gap:4px; min-width:0; }
+  .u-field label { font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-4); }
+  .u-in { display:flex; align-items:baseline; gap:3px; border-bottom:1px solid var(--rule); padding-bottom:5px; transition:border-color .15s; }
+  .u-in:focus-within { border-bottom-color:var(--accent); }
+  .u-in .pre { font-family:var(--mono); font-size:13px; color:var(--ink-4); }
+  .u-in input, .u-in select {
+    border:0; background:none; outline:0; color:var(--ink); padding:0;
+    font-family:var(--mono); font-size:16px; font-variant-numeric:tabular-nums; letter-spacing:-.01em;
+    width:78px; -moz-appearance:textfield;
   }
-  .input:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft); }
-  .input .pre, .input .post { color:var(--muted); font-family:var(--mono); font-size:13px; }
-  .input input, .input select {
-    flex:1; min-width:0; width:100%; border:0; background:none; outline:0; color:var(--ink);
-    font-family:var(--mono); font-size:15.5px; font-variant-numeric:tabular-nums; padding:9px 0;
-    -moz-appearance:textfield;
-  }
-  .input select { font-family:var(--sans); font-size:14px; cursor:pointer; }
-  .input input::-webkit-outer-spin-button, .input input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-  .input input::placeholder { color:var(--muted); opacity:.55; }
+  .u-in.wide input { width:104px; }
+  .u-in select { font-family:var(--sans); font-size:14.5px; width:66px; cursor:pointer; }
+  .u-in input::-webkit-outer-spin-button, .u-in input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .u-in input::placeholder { color:var(--ink-4); opacity:.6; }
 
-  /* ---------- readouts ---------- */
-  .rows { margin-top:15px; border-top:1px solid var(--line-soft); }
-  .row {
-    display:flex; align-items:baseline; gap:12px; padding:9px 0; border-bottom:1px solid var(--line-soft);
-    font-size:13.5px; color:var(--ink-2);
+  /* ── ledger ──────────────────────────────────────────────── */
+  .ledger { width:100%; border-collapse:collapse; table-layout:fixed; }
+  .ledger th {
+    font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-4);
+    text-align:right; padding:0 0 9px; border-bottom:1px solid var(--rule);
   }
-  .row:last-child { border-bottom:0; }
-  .row .k { color:var(--muted); }
-  .row .v { margin-left:auto; font-family:var(--mono); font-size:14.5px; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .row.strong .v { font-size:16px; font-weight:600; }
-  .row .v small { color:var(--muted); font-size:12px; font-weight:400; }
-
-  .verdict {
-    margin-top:14px; padding:11px 13px; border-radius:10px; font-size:13.5px; line-height:1.45;
-    background:var(--accent-soft); border:1px solid var(--accent-line); color:var(--ink-2);
+  .ledger th.l { text-align:left; width:26px; }
+  .ledger th.x { width:30px; }
+  .ledger td { padding:0; border-bottom:1px solid var(--rule-2); }
+  .ledger tr.void td { color:var(--ink-4); }
+  td.idx { font-family:var(--mono); font-size:11px; color:var(--ink-4); vertical-align:middle; }
+  td.cell input {
+    width:100%; border:0; background:none; outline:0; color:var(--ink); text-align:right;
+    font-family:var(--mono); font-size:16px; font-variant-numeric:tabular-nums; letter-spacing:-.01em;
+    padding:12px 10px 12px 4px; -moz-appearance:textfield; border-radius:3px;
   }
-  .verdict.warn { background:var(--down-soft); border-color:var(--down); color:var(--ink-2); }
-  .verdict.mute { background:var(--sunk); border-color:var(--line); color:var(--muted); }
-  .verdict b { color:var(--ink); font-family:var(--mono); font-variant-numeric:tabular-nums; }
+  td.cell input::-webkit-outer-spin-button, td.cell input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  td.cell input:focus { background:var(--accent-2); box-shadow:inset 0 -1.5px 0 var(--accent); }
+  td.cell input::placeholder { color:var(--ink-4); opacity:.45; }
+  td.mult { font-family:var(--mono); font-size:12px; color:var(--ink-4); text-align:center; width:16px; vertical-align:middle; }
+  td.val { text-align:right; font-family:var(--mono); font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; vertical-align:middle; padding-right:2px; }
+  td.rm { text-align:right; vertical-align:middle; }
+  .rm button {
+    border:0; background:none; color:var(--ink-4); cursor:pointer; font-size:15px; line-height:1;
+    padding:6px 2px 6px 10px; opacity:0; transition:opacity .12s, color .12s;
+  }
+  tr:hover .rm button, .rm button:focus-visible { opacity:1; }
+  .rm button:hover { color:var(--down); }
+  .ledger-foot { display:flex; align-items:center; gap:18px; padding-top:14px; }
 
-  /* ---------- curve ---------- */
-  figure { margin:16px 0 0; }
+  .link-btn {
+    font:inherit; font-size:12.5px; font-weight:600; letter-spacing:.02em; border:0; background:none; padding:0;
+    color:var(--accent); cursor:pointer; border-bottom:1px solid var(--accent-3); line-height:1.4;
+  }
+  .link-btn:hover { border-bottom-color:currentColor; }
+  .link-btn.mute { color:var(--ink-4); border-bottom-color:transparent; }
+  .link-btn.mute:hover { color:var(--down); border-bottom-color:currentColor; }
+  .link-btn[disabled] { color:var(--ink-4); border-bottom-color:transparent; cursor:default; }
+  .ledger-foot .fill { flex:1; }
+  .void-note { font-size:12.5px; color:var(--ink-4); padding:16px 0 2px; }
+
+  /* ── statement line ──────────────────────────────────────── */
+  .statement { font-size:16.5px; line-height:1.5; color:var(--ink-3); letter-spacing:-.005em; margin:24px 0 0; }
+  .statement b { font-family:var(--mono); font-weight:500; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+  .statement.flag b { color:var(--down); }
+  .statement em { font-style:normal; color:var(--ink-2); }
+
+  /* ── readout rows ────────────────────────────────────────── */
+  .rows { margin-top:26px; }
+  .rows .r { display:flex; align-items:baseline; gap:14px; padding:9px 0; border-top:1px solid var(--rule-2); font-size:13.5px; color:var(--ink-3); }
+  .rows .r:first-child { border-top:0; }
+  .rows .r .v { margin-left:auto; font-family:var(--mono); font-size:14.5px; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.015em; text-align:right; }
+  .rows .r .v s { text-decoration:none; color:var(--ink-4); font-size:12.5px; margin-left:7px; }
+  .rows .r.lead { padding:11px 0; }
+  .rows .r.lead .v { font-size:17px; }
+
+  /* ── inline quantity presets ─────────────────────────────── */
+  .presets { display:flex; align-items:baseline; gap:0; margin-top:16px; font-size:12px; color:var(--ink-4); }
+  .presets span { margin-right:10px; }
+  .presets button {
+    font:inherit; font-family:var(--mono); font-size:12.5px; border:0; background:none; cursor:pointer;
+    color:var(--ink-3); padding:2px 7px; border-radius:3px;
+  }
+  .presets button:hover { color:var(--accent); background:var(--accent-2); }
+
+  /* ── curve ───────────────────────────────────────────────── */
+  figure { margin:30px 0 0; }
   svg.curve { display:block; width:100%; height:auto; overflow:visible; }
-  svg.curve text { font-family:var(--mono); font-size:9.5px; fill:var(--muted); }
-  figcaption { font-size:11.5px; color:var(--muted); margin-top:8px; }
+  svg.curve text { font-family:var(--mono); font-size:9.5px; letter-spacing:.02em; }
+  figcaption { font-size:11.5px; color:var(--ink-4); margin-top:12px; line-height:1.5; max-width:52ch; }
 
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; }
-  .chip {
-    font:inherit; font-family:var(--mono); font-size:12px; padding:5px 10px; border-radius:999px;
-    border:1px solid var(--line); background:var(--sunk); color:var(--ink-2); cursor:pointer;
-  }
-  .chip:hover { border-color:var(--accent); color:var(--accent); }
-
-  footer { max-width:1180px; margin:34px auto 0; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12.5px; }
-  footer a { color:var(--muted); }
-  footer p { margin:0 0 7px; max-width:74ch; }
-  kbd { font-family:var(--mono); font-size:11px; border:1px solid var(--line); border-bottom-width:2px; border-radius:5px; padding:1px 5px; color:var(--ink-2); }
-  .empty { padding:22px 18px; color:var(--muted); font-size:13.5px; }
+  /* ── colophon ────────────────────────────────────────────── */
+  footer { border-top:1px solid var(--rule); margin-top:12px; padding-top:22px; display:grid; grid-template-columns:repeat(3,1fr); gap:38px; }
+  @media (max-width:860px) { footer { grid-template-columns:1fr; gap:20px; } }
+  footer h3 { margin:0 0 7px; font-size:9.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-4); }
+  footer p { margin:0; font-size:12.5px; line-height:1.6; color:var(--ink-3); }
+  footer a { color:var(--ink-2); text-decoration-color:var(--rule); text-underline-offset:2px; }
+  footer a:hover { color:var(--accent); }
+  footer code { font-family:var(--mono); font-size:11.5px; color:var(--ink-2); }
+  kbd { font-family:var(--mono); font-size:11px; color:var(--ink-2); }
   [hidden] { display:none !important; }
+  @media (max-width:640px) { :root { --gut:22px; } .headline .fig { font-size:56px; } .masthead { flex-wrap:wrap; gap:10px 18px; } .kicker { flex-basis:100%; order:3; } }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-<header>
-  <div class="mark">BASIS<span class="dot">.</span></div>
-  <div class="tag">What the position actually cost you, and what the next buy does to it.</div>
-  <div class="spacer"></div>
-  <div class="theme" role="group" aria-label="Theme">
+<div class="masthead">
+  <div class="wordmark">BASIS<i>.</i></div>
+  <div class="kicker">Cost basis for options, and what the next buy does to it</div>
+  <div class="fill"></div>
+  <div class="switch" role="group" aria-label="Theme">
     <button type="button" data-theme-set="light" aria-pressed="false">Light</button>
     <button type="button" data-theme-set="auto"  aria-pressed="true">Auto</button>
     <button type="button" data-theme-set="dark"  aria-pressed="false">Dark</button>
   </div>
-</header>
+</div>
+<div class="rule-top"></div>
 
 <main>
-  <!-- ============ LEFT ============ -->
-  <div class="col">
+  <!-- ══════════════ LEFT ══════════════ -->
+  <div class="col left">
 
-    <section aria-labelledby="ledger-h">
-      <div class="head">
-        <h2 id="ledger-h">Fills</h2>
-        <span class="note">Price per contract, contracts filled</span>
+    <section class="sec" aria-labelledby="h-pos">
+      <div class="sec-h">
+        <span class="idx">01</span>
+        <h2 id="h-pos">Position</h2>
+        <span class="aside" id="mult-note">×100 per contract</span>
       </div>
-      <table>
+
+      <div class="headline">
+        <div class="fig num" id="avg">—</div>
+        <div class="of" id="of">no fills yet</div>
+      </div>
+      <div class="comp empty" id="comp"></div>
+      <div class="comp-key"><span id="comp-l">Composition by capital</span><span id="comp-r"></span></div>
+
+      <div class="figs">
+        <div class="fig-cell">
+          <div class="lab">Capital in</div>
+          <div class="val num" id="cost">—</div>
+          <div class="sub" id="cost-sub">premium paid</div>
+        </div>
+        <div class="fig-cell">
+          <div class="lab">Open P/L</div>
+          <div class="val num" id="pl">—</div>
+          <div class="sub" id="pl-sub">enter a mark</div>
+        </div>
+        <div class="fig-cell">
+          <div class="lab">To break even</div>
+          <div class="val num" id="be">—</div>
+          <div class="sub" id="be-sub">move in the premium</div>
+        </div>
+        <div class="fig-cell">
+          <div class="lab">At risk</div>
+          <div class="val num" id="risk">—</div>
+          <div class="sub">the premium is all of it</div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div class="u-field">
+          <label for="mark">Mark</label>
+          <div class="u-in"><span class="pre">$</span><input id="mark" type="number" min="0" step="0.01" inputmode="decimal" placeholder="—"></div>
+        </div>
+        <div class="u-field">
+          <label for="strike">Strike</label>
+          <div class="u-in wide"><input id="strike" type="number" min="0" step="0.5" inputmode="decimal" placeholder="optional"></div>
+        </div>
+        <div class="u-field">
+          <label for="side">Side</label>
+          <div class="u-in"><select id="side"><option value="call">Call</option><option value="put">Put</option></select></div>
+        </div>
+        <div class="u-field">
+          <label for="mult">Multiplier</label>
+          <div class="u-in"><span class="pre">×</span><input id="mult" type="number" min="1" step="1" inputmode="numeric" value="100"></div>
+        </div>
+      </div>
+
+      <div class="rows" id="pos-rows"></div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-fills">
+      <div class="sec-h">
+        <span class="idx">02</span>
+        <h2 id="h-fills">Fills</h2>
+        <span class="aside">Price paid, contracts taken</span>
+      </div>
+      <table class="ledger">
         <thead>
           <tr>
-            <th scope="col">#</th>
+            <th class="l" scope="col">#</th>
             <th scope="col">Price</th>
+            <th scope="col" style="width:22px"></th>
             <th scope="col">Contracts</th>
             <th scope="col">Cost</th>
-            <th scope="col">Weight</th>
-            <th scope="col"><span class="sr-only"></span></th>
+            <th scope="col">Share</th>
+            <th class="x" scope="col"></th>
           </tr>
         </thead>
         <tbody id="fills"></tbody>
       </table>
-      <div class="empty" id="empty">No fills yet. Add your entry price and how many contracts you took.</div>
+      <div class="void-note" id="void-note">Start with the price you paid and how many you took.</div>
       <div class="ledger-foot">
-        <button class="btn primary" type="button" id="add">Add fill</button>
-        <span class="spacer"></span>
-        <button class="btn quiet" type="button" id="clear">Clear all</button>
-      </div>
-    </section>
-
-    <section aria-labelledby="pos-h">
-      <div class="head">
-        <h2 id="pos-h">Position</h2>
-        <span class="note" id="mult-note">×100 per contract</span>
-      </div>
-      <div class="hero">
-        <div class="avg">
-          <span class="label">Average cost</span>
-          <span class="big num" id="avg">—</span>
-        </div>
-        <div class="side">
-          <b class="num" id="qty">0</b>
-          contracts open
-        </div>
-      </div>
-      <div class="stats">
-        <div class="stat">
-          <div class="label">Capital in</div>
-          <div class="v num" id="cost">—</div>
-          <div class="sub" id="cost-sub">premium paid</div>
-        </div>
-        <div class="stat">
-          <div class="label">Open P/L</div>
-          <div class="v num" id="pl">—</div>
-          <div class="sub" id="pl-sub">enter a mark</div>
-        </div>
-        <div class="stat">
-          <div class="label">To break even</div>
-          <div class="v num" id="be">—</div>
-          <div class="sub" id="be-sub">from the mark</div>
-        </div>
-        <div class="stat">
-          <div class="label">Max loss</div>
-          <div class="v num" id="risk">—</div>
-          <div class="sub">premium is the whole risk</div>
-        </div>
-      </div>
-      <div class="body" style="border-top:1px solid var(--line-soft)">
-        <div class="fields">
-          <div class="field">
-            <label for="mark">Current mark</label>
-            <div class="input"><span class="pre">$</span><input id="mark" type="number" min="0" step="0.01" inputmode="decimal" placeholder="—"></div>
-          </div>
-          <div class="field">
-            <label for="strike">Strike <span style="text-transform:none;letter-spacing:0">(optional)</span></label>
-            <div class="input"><input id="strike" type="number" min="0" step="0.5" inputmode="decimal" placeholder="—"></div>
-          </div>
-          <div class="field">
-            <label for="side">Side</label>
-            <div class="input"><select id="side"><option value="call">Call</option><option value="put">Put</option></select></div>
-          </div>
-          <div class="field">
-            <label for="mult">Multiplier</label>
-            <div class="input"><span class="pre">×</span><input id="mult" type="number" min="1" step="1" inputmode="numeric" value="100"></div>
-          </div>
-        </div>
-        <div class="rows" id="pos-rows"></div>
+        <button class="link-btn" type="button" id="add">+ Add fill</button>
+        <span class="fill"></span>
+        <button class="link-btn mute" type="button" id="clear">Clear</button>
       </div>
     </section>
   </div>
 
-  <!-- ============ RIGHT ============ -->
-  <div class="col">
+  <div class="spine"></div>
 
-    <section aria-labelledby="sim-h">
-      <div class="head">
-        <h2 id="sim-h">What if I add</h2>
-        <span class="note">Nothing here touches your fills</span>
+  <!-- ══════════════ RIGHT ══════════════ -->
+  <div class="col right">
+
+    <section class="sec" aria-labelledby="h-next">
+      <div class="sec-h">
+        <span class="idx">03</span>
+        <h2 id="h-next">The next buy</h2>
+        <span class="aside">Modelled, not taken</span>
       </div>
-      <div class="body">
-        <div class="fields" style="grid-template-columns:1fr 1fr">
-          <div class="field">
-            <label for="sim-price">Price</label>
-            <div class="input"><span class="pre">$</span><input id="sim-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.00"></div>
-          </div>
-          <div class="field">
-            <label for="sim-qty">Contracts</label>
-            <div class="input"><input id="sim-qty" type="number" min="0" step="1" inputmode="numeric" value="1"></div>
-          </div>
+
+      <div class="meta" style="margin-top:0">
+        <div class="u-field">
+          <label for="sim-price">Price</label>
+          <div class="u-in"><span class="pre">$</span><input id="sim-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.00"></div>
         </div>
-        <div class="chips" id="sim-chips"></div>
-        <div class="rows" id="sim-rows"></div>
-        <div class="verdict mute" id="sim-verdict">Enter a price to model the next buy.</div>
-        <figure>
-          <svg class="curve" id="curve" viewBox="0 0 480 170" role="img" aria-labelledby="curve-cap"></svg>
-          <figcaption id="curve-cap">Average cost as contracts are added at that price. It bends toward the price and never reaches it.</figcaption>
-        </figure>
-        <div style="display:flex;gap:10px;margin-top:14px">
-          <button class="btn" type="button" id="commit">Commit as a fill</button>
+        <div class="u-field">
+          <label for="sim-qty">Contracts</label>
+          <div class="u-in"><input id="sim-qty" type="number" min="0" step="1" inputmode="numeric" value="1"></div>
         </div>
+      </div>
+      <div class="presets" id="presets" hidden><span>Size</span></div>
+
+      <p class="statement" id="sim-say">Enter a price to model the next buy.</p>
+      <div class="rows" id="sim-rows"></div>
+
+      <figure>
+        <svg class="curve" id="curve" viewBox="0 0 520 176" role="img" aria-labelledby="curve-cap"></svg>
+        <figcaption id="curve-cap">Average cost against contracts added at that price. It bends toward the price and never arrives — the first contract does most of the work, the tenth almost none.</figcaption>
+      </figure>
+
+      <div class="ledger-foot" style="padding-top:22px">
+        <button class="link-btn" type="button" id="commit">Commit this as a fill →</button>
       </div>
     </section>
 
-    <section aria-labelledby="solve-h">
-      <div class="head">
-        <h2 id="solve-h">Get me to</h2>
-        <span class="note">The inverse question</span>
+    <section class="sec" aria-labelledby="h-target">
+      <div class="sec-h">
+        <span class="idx">04</span>
+        <h2 id="h-target">Target average</h2>
+        <span class="aside">The inverse question</span>
       </div>
-      <div class="body">
-        <div class="fields" style="grid-template-columns:1fr 1fr">
-          <div class="field">
-            <label for="target">Target average</label>
-            <div class="input"><span class="pre">$</span><input id="target" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.25"></div>
-          </div>
-          <div class="field">
-            <label for="solve-price">Buying at</label>
-            <div class="input"><span class="pre">$</span><input id="solve-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.00"></div>
-          </div>
+
+      <div class="meta" style="margin-top:0">
+        <div class="u-field">
+          <label for="target">Get me to</label>
+          <div class="u-in"><span class="pre">$</span><input id="target" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.25"></div>
         </div>
-        <div class="verdict mute" id="solve-verdict">Say where you want the average and what you can buy at.</div>
-        <div class="rows" id="solve-rows"></div>
+        <div class="u-field">
+          <label for="solve-price">Buying at</label>
+          <div class="u-in"><span class="pre">$</span><input id="solve-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="1.00"></div>
+        </div>
       </div>
+
+      <p class="statement" id="solve-say">Name the average you want and the price you can get.</p>
+      <div class="rows" id="solve-rows"></div>
     </section>
   </div>
 </main>
 
 <footer>
-  <p><b>How it reads.</b> Average cost is contract-weighted: <span class="num">Σ(price × contracts) ÷ Σ contracts</span>. Ten contracts at $1.00 and one at $2.00 average $1.09, not $1.50. Every dollar figure is premium × multiplier, so it is real money out, not points.</p>
-  <p><kbd>Enter</kbd> in the last row adds another fill. <kbd>⌫</kbd> on an empty row removes it. Everything is kept in this browser only — no account, no server, nothing leaves the page. Run <span class="num">basisCheck()</span> in the console to assert the maths.</p>
-  <p>Built for 0DTE options, where the premium is the entire risk and averaging down is a decision with a clock on it. Not financial advice. <a href="https://github.com/RatterAU/basis">Source</a>.</p>
+  <div>
+    <h3>The arithmetic</h3>
+    <p>Average cost is weighted by contracts, not by fill. Ten at $1.00 and one at $2.00 average $1.09, not $1.50. Every dollar figure is premium × multiplier, so it reads as money out rather than points.</p>
+  </div>
+  <div>
+    <h3>Keyboard</h3>
+    <p><kbd>Enter</kbd> adds a fill · <kbd>⌫</kbd> on an empty row removes it · <kbd>↑</kbd><kbd>↓</kbd> move between rows. Run <code>basisCheck()</code> in the console to assert the maths.</p>
+  </div>
+  <div>
+    <h3>Colophon</h3>
+    <p>Kept in this browser alone — no account, no server, nothing leaves the page. Built for 0DTE, where the premium is the whole risk. Not financial advice. <a href="https://github.com/RatterAU/basis">Source</a>.</p>
+  </div>
 </footer>
 </div>
 
@@ -391,169 +395,169 @@
 (() => {
   "use strict";
 
-  /* ---------------------------------------------------------------
-     maths — pure, no DOM. basisCheck() at the bottom asserts all of it.
-  --------------------------------------------------------------- */
+  /* ───────────────────────────────────────────────────────────
+     maths — pure, no DOM. basisCheck() asserts all of it.
+  ─────────────────────────────────────────────────────────── */
 
-  // Contract-weighted average. Empty or zero-contract book has no average.
+  // Contract-weighted average. A book with no contracts has no average.
   const average = fills => {
     let cost = 0, qty = 0;
     for (const f of fills) { cost += f.price * f.qty; qty += f.qty; }
     return qty > 0 ? cost / qty : null;
   };
-  const totalQty = fills => fills.reduce((a, f) => a + f.qty, 0);
+  const totalQty  = fills => fills.reduce((a, f) => a + f.qty, 0);
   const totalCost = fills => fills.reduce((a, f) => a + f.price * f.qty, 0);
 
   // Contracts at `price` needed to drag the average from `avg0` to `target`.
-  // Solving avg0*q0 + p*n = target*(q0 + n) for n.
-  // Unreachable unless target sits strictly between the price and the current average.
+  // Solving avg0*q0 + p*n = target*(q0 + n) for n. Unreachable unless the
+  // target sits strictly between the price and the current average.
   const solveQty = (avg0, q0, price, target) => {
     if (!(q0 > 0) || !isFinite(avg0)) return null;
     const denom = target - price;
-    if (denom === 0) return null;                 // only an infinite stack reaches the price itself
+    if (denom === 0) return null;              // the price itself needs an infinite stack
     const n = q0 * (avg0 - target) / denom;
     return n > 0 && isFinite(n) ? n : null;
   };
 
-  // Underlying price at which the position breaks even at expiry.
+  // Where the underlying has to finish for the position to break even at expiry.
   const breakevenUnderlying = (strike, avg, side) =>
     strike == null || avg == null ? null : (side === "put" ? strike - avg : strike + avg);
 
-  /* ---------------------------------------------------------------
+  /* ───────────────────────────────────────────────────────────
      state
-  --------------------------------------------------------------- */
+  ─────────────────────────────────────────────────────────── */
 
   const KEY = "basis.v1";
   const blank = () => ({ price: "", qty: "" });
-  const load = () => {
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.fills)) return s;
-    } catch (_) {}
-    return null;
-  };
-  const saved = load();
+  const stored = (() => {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); return s && Array.isArray(s.fills) ? s : null; }
+    catch (_) { return null; }
+  })();
+
   const state = {
-    fills: saved?.fills?.length ? saved.fills : [blank()],
-    mark:  saved?.mark  ?? "",
-    strike:saved?.strike?? "",
-    side:  saved?.side  ?? "call",
-    mult:  saved?.mult  ?? 100,
-    sim:   { price: saved?.sim?.price ?? "", qty: saved?.sim?.qty ?? 1 },
-    solve: { target: saved?.solve?.target ?? "", price: saved?.solve?.price ?? "" }
+    fills: stored?.fills?.length ? stored.fills : [blank()],
+    mark:   stored?.mark   ?? "",
+    strike: stored?.strike ?? "",
+    side:   stored?.side   ?? "call",
+    mult:   stored?.mult   ?? 100,
+    sim:    { price: stored?.sim?.price   ?? "", qty: stored?.sim?.qty ?? 1 },
+    solve:  { target: stored?.solve?.target ?? "", price: stored?.solve?.price ?? "" }
   };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {} };
 
-  // A fill only counts once it has a non-negative price and at least one contract.
+  // A row counts only once it carries a real price and at least one contract.
   const live = () => state.fills
     .map(f => ({ price: parseFloat(f.price), qty: parseFloat(f.qty) }))
     .filter(f => isFinite(f.price) && f.price >= 0 && isFinite(f.qty) && f.qty > 0);
 
   const num = v => { const n = parseFloat(v); return isFinite(n) ? n : null; };
 
-  /* ---------------------------------------------------------------
-     formatting
-  --------------------------------------------------------------- */
+  /* ───────────────────────────────────────────────────────────
+     formatting — premiums want 2dp, a weighted average rarely
+     lands there, so show the precision that exists and no more.
+  ─────────────────────────────────────────────────────────── */
 
-  // Premiums want 2dp; a weighted average rarely lands there. Show the precision
-  // that exists, up to 4dp, and never invent any.
-  const px = (v, min = 2) => v == null ? "—" :
-    v.toLocaleString("en-US", { minimumFractionDigits: min, maximumFractionDigits: 4 });
+  const px = v => v == null ? "—" :
+    v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
   const money = v => v == null ? "—" :
     (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const money0 = v => v == null ? "—" :
     (v < 0 ? "−$" : "$") + Math.abs(v).toLocaleString("en-US", { maximumFractionDigits: 0 });
-  const pct = (v, dp = 1) => v == null || !isFinite(v) ? "—" : (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(dp) + "%";
-  const signed = v => v == null ? "—" : (v >= 0 ? "+" : "−") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const plural = (n, w) => n.toLocaleString("en-US", { maximumFractionDigits: 2 }) + " " + w + (n === 1 ? "" : "s");
+  const signed = v => v == null ? "—" :
+    (v >= 0 ? "+$" : "−$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = (v, dp = 1) => v == null || !isFinite(v) ? "—" :
+    (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(dp) + "%";
+  const qtyStr = n => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const plural = (n, w) => qtyStr(n) + " " + w + (n === 1 ? "" : "s");
 
-  // Big average with the sub-cent tail toned down, so the dollars read first.
-  const heroPrice = v => {
+  // The headline: dollars at full weight, the sub-cent tail stepped back.
+  const headlineFig = v => {
     if (v == null) return "—";
-    const s = px(v);
-    const cut = s.indexOf(".") + 3;
-    return "$" + s.slice(0, cut) + (s.length > cut ? "<span class='cents'>" + s.slice(cut) + "</span>" : "");
+    const s = px(v), cut = s.indexOf(".") + 3;
+    return "<span class='sym'>$</span>" + s.slice(0, cut) +
+      (s.length > cut ? "<span class='tail'>" + s.slice(cut) + "</span>" : "");
   };
 
-  const $  = s => document.querySelector(s);
+  const $ = s => document.querySelector(s);
   const el = (tag, cls, html) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (html != null) n.innerHTML = html;
     return n;
   };
-  const rowsInto = (host, rows) => {
-    host.replaceChildren(...rows.map(([k, v, cls]) => {
-      const r = el("div", "row" + (cls ? " " + cls : ""));
-      r.append(el("span", "k", k), el("span", "v", v));
-      return r;
-    }));
-  };
+  const rowsInto = (host, rows) => host.replaceChildren(...rows.map(([k, v, cls]) => {
+    const r = el("div", "r" + (cls ? " " + cls : ""));
+    r.append(el("span", "k", k), el("span", "v", v));
+    return r;
+  }));
 
-  /* ---------------------------------------------------------------
-     fills table
-  --------------------------------------------------------------- */
+  /* ───────────────────────────────────────────────────────────
+     ledger
+  ─────────────────────────────────────────────────────────── */
 
   const tbody = $("#fills");
 
   function renderFills() {
-    const cost = totalCost(live());
+    const book = live(), cost = totalCost(book);
+
     tbody.replaceChildren(...state.fills.map((f, i) => {
       const p = num(f.price), q = num(f.qty);
-      const valid = p != null && p >= 0 && q != null && q > 0;
-      const c = valid ? p * q * state.mult : null;
+      const real = p != null && p >= 0 && q != null && q > 0;
+      const tr = el("tr", real ? "" : "void");
+      tr.append(el("td", "idx", String(i + 1).padStart(2, "0")));
 
-      const tr = el("tr", valid ? "" : "ghost");
-      tr.append(el("td", "n", String(i + 1)));
-
-      for (const [field, step, ph] of [["price", "0.01", "0.00"], ["qty", "1", "0"]]) {
+      const field = (key, step, ph) => {
         const td = el("td", "cell");
         const inp = document.createElement("input");
         inp.type = "number"; inp.min = "0"; inp.step = step; inp.placeholder = ph;
-        inp.value = f[field];
-        inp.inputMode = field === "qty" ? "numeric" : "decimal";
-        inp.setAttribute("aria-label", (field === "qty" ? "Contracts" : "Price") + ", fill " + (i + 1));
+        inp.value = f[key];
+        inp.inputMode = key === "qty" ? "numeric" : "decimal";
+        inp.setAttribute("aria-label", (key === "qty" ? "Contracts" : "Price") + ", fill " + (i + 1));
         inp.addEventListener("input", () => {
-          state.fills[i][field] = inp.value;
-          inp.classList.toggle("bad", inp.value !== "" && !(num(inp.value) >= 0));
-          recompute();          // live, but do not re-render the row you are typing in
+          state.fills[i][key] = inp.value;
+          recompute();                       // live, without re-rendering the row being typed in
         });
         inp.addEventListener("keydown", e => {
           if (e.key === "Enter") {
             e.preventDefault();
-            if (i === state.fills.length - 1) addFill(); else focusCell(i + 1, field);
+            if (i === state.fills.length - 1) addFill(); else focusCell(i + 1, key);
           } else if (e.key === "Backspace" && inp.value === "" && state.fills.length > 1) {
             e.preventDefault(); removeFill(i);
           } else if (e.key === "ArrowDown" && i < state.fills.length - 1) {
-            e.preventDefault(); focusCell(i + 1, field);
+            e.preventDefault(); focusCell(i + 1, key);
           } else if (e.key === "ArrowUp" && i > 0) {
-            e.preventDefault(); focusCell(i - 1, field);
+            e.preventDefault(); focusCell(i - 1, key);
           }
         });
         inp.addEventListener("blur", () => { save(); renderFills(); });
         td.append(inp);
-        tr.append(td);
-      }
+        return td;
+      };
 
-      tr.append(el("td", "cost", c == null ? "—" : money(c)));
-      tr.append(el("td", "wt", valid && cost > 0 ? (p * q / cost * 100).toFixed(0) + "%" : "—"));
+      tr.append(field("price", "0.01", "0.00"));
+      tr.append(el("td", "mult", "×"));
+      tr.append(field("qty", "1", "0"));
+      tr.append(el("td", "val", real ? money(p * q * currentMult()) : "—"));
+      tr.append(el("td", "val", real && cost > 0 ? (p * q / cost * 100).toFixed(0) + "%" : "—"));
 
-      const kill = el("td");
-      const b = el("button", "kill", "&times;");
+      const rm = el("td", "rm");
+      const b = el("button", null, "×");
       b.type = "button";
       b.title = "Remove fill " + (i + 1);
       b.setAttribute("aria-label", "Remove fill " + (i + 1));
       b.addEventListener("click", () => removeFill(i));
-      kill.append(b);
-      tr.append(kill);
+      rm.append(b);
+      tr.append(rm);
       return tr;
     }));
-    $("#empty").hidden = live().length > 0 || state.fills.length > 1;
+
+    $("#void-note").hidden = book.length > 0 || state.fills.length > 1;
   }
 
-  const focusCell = (row, field) => {
-    const inputs = tbody.rows[row]?.querySelectorAll("input");
-    (field === "price" ? inputs?.[0] : inputs?.[1])?.focus();
+  const currentMult = () => state.mult > 0 ? state.mult : 100;
+  const focusCell = (row, key) => {
+    const ins = tbody.rows[row]?.querySelectorAll("input");
+    (key === "price" ? ins?.[0] : ins?.[1])?.focus();
   };
   function addFill() {
     state.fills.push(blank());
@@ -565,7 +569,6 @@
     if (!state.fills.length) state.fills.push(blank());
     renderFills(); recompute(); save();
   }
-
   $("#add").addEventListener("click", addFill);
   $("#clear").addEventListener("click", () => {
     if (live().length && !confirm("Clear every fill?")) return;
@@ -573,85 +576,122 @@
     renderFills(); recompute(); save();
   });
 
-  /* ---------------------------------------------------------------
-     the curve — average cost against contracts added at the sim price
-  --------------------------------------------------------------- */
+  /* ───────────────────────────────────────────────────────────
+     the curve
+  ─────────────────────────────────────────────────────────── */
+
+  const SVG = "http://www.w3.org/2000/svg";
+  // fill/stroke go through style, not the attribute: var() in a presentation
+  // attribute is not reliable outside Chrome.
+  const node = (t, a) => {
+    const n = document.createElementNS(SVG, t);
+    for (const k in a) (k === "fill" || k === "stroke") ? n.style.setProperty(k, a[k]) : n.setAttribute(k, a[k]);
+    return n;
+  };
 
   function drawCurve(avg0, q0, price, addQty) {
     const svg = $("#curve");
-    const W = 480, H = 170, L = 42, R = 8, T = 12, B = 26;
+    const W = 520, H = 176, L = 4, R = 4, T = 14, B = 24;
     svg.replaceChildren();
-    const ns = "http://www.w3.org/2000/svg";
-    const node = (t, a) => { const n = document.createElementNS(ns, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
 
     if (avg0 == null || price == null || !(q0 > 0)) {
-      const t = node("text", { x: W / 2, y: H / 2, "text-anchor": "middle" });
-      t.textContent = avg0 == null ? "Add a fill to draw the curve" : "Enter a price";
+      const t = node("text", { x: W / 2, y: H / 2, "text-anchor": "middle", fill: "var(--ink-4)" });
+      t.textContent = avg0 == null ? "the curve draws once there is a fill" : "and a price to add at";
       svg.append(t);
       return;
     }
 
-    const maxN = Math.max(10, Math.ceil((addQty || 0) * 1.6), q0 * 3);
+    const maxN = Math.max(10, Math.ceil((addQty || 0) * 1.7), q0 * 3);
     const lo = Math.min(avg0, price), hi = Math.max(avg0, price);
-    const pad = (hi - lo) * 0.14 || Math.max(avg0 * 0.1, 0.05);
+    const pad = (hi - lo) * 0.18 || Math.max(avg0 * 0.12, 0.05);
     const yLo = lo - pad, yHi = hi + pad;
     const X = n => L + (n / maxN) * (W - L - R);
     const Y = v => T + (1 - (v - yLo) / (yHi - yLo)) * (H - T - B);
     const at = n => (avg0 * q0 + price * n) / (q0 + n);
+    const base = Y(yLo);
 
-    // grid + axis labels: current average, and the price it converges on
-    for (const [v, lab, dash, col] of [[avg0, "avg " + px(avg0), "", "var(--line)"], [price, "price " + px(price), "3 4", "var(--accent-line)"]]) {
-      svg.append(node("line", { x1: L, x2: W - R, y1: Y(v), y2: Y(v), stroke: col, "stroke-width": 1, "stroke-dasharray": dash }));
-      const t = node("text", { x: L - 6, y: Y(v) + 3.5, "text-anchor": "end" });
-      t.textContent = px(v);
-      svg.append(t);
-    }
+    // the price is the floor the curve approaches and never reaches
+    svg.append(node("line", { x1: L, x2: W - R, y1: Y(price), y2: Y(price),
+      stroke: "var(--accent)", "stroke-opacity": .38, "stroke-width": 1, "stroke-dasharray": "2 5" }));
+    const pl = node("text", { x: L + 2, y: Y(price) - 7, fill: "var(--ink-4)" });
+    pl.textContent = "$" + px(price) + " floor";
+    svg.append(pl);
 
     let d = "";
-    for (let i = 0; i <= 120; i++) {
-      const n = (i / 120) * maxN;
+    for (let i = 0; i <= 140; i++) {
+      const n = (i / 140) * maxN;
       d += (i ? "L" : "M") + X(n).toFixed(2) + " " + Y(at(n)).toFixed(2);
     }
-    svg.append(node("path", { d: d + "L" + X(maxN) + " " + Y(yLo) + "L" + X(0) + " " + Y(yLo) + "Z", fill: "var(--accent-soft)", stroke: "none" }));
-    svg.append(node("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 2, "stroke-linejoin": "round" }));
+    svg.append(node("path", { d: d + "L" + X(maxN) + " " + base + "L" + X(0) + " " + base + "Z",
+      fill: "var(--accent)", "fill-opacity": .07 }));
+    svg.append(node("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 1.8, "stroke-linejoin": "round" }));
 
-    // x ticks
-    for (const n of [0, maxN / 2, maxN]) {
-      const t = node("text", { x: X(n), y: H - 8, "text-anchor": n === 0 ? "start" : n === maxN ? "end" : "middle" });
-      t.textContent = "+" + Math.round(n);
-      svg.append(t);
-    }
+    // where it starts
+    svg.append(node("circle", { cx: X(0), cy: Y(avg0), r: 3, fill: "var(--paper)", stroke: "var(--accent)", "stroke-width": 1.8 }));
+    const s0 = node("text", { x: X(0) + 9, y: Y(avg0) - 6, fill: "var(--ink-3)" });
+    s0.textContent = "$" + px(avg0);
+    svg.append(s0);
 
+    // and where this buy would put it
     if (addQty > 0) {
-      const x = X(Math.min(addQty, maxN)), y = Y(at(Math.min(addQty, maxN)));
-      svg.append(node("line", { x1: x, x2: x, y1: y, y2: H - B, stroke: "var(--accent)", "stroke-width": 1, "stroke-dasharray": "2 3", opacity: .5 }));
-      svg.append(node("circle", { cx: x, cy: y, r: 4.5, fill: "var(--surface)", stroke: "var(--accent)", "stroke-width": 2.5 }));
+      const n = Math.min(addQty, maxN), x = X(n), y = Y(at(n));
+      svg.append(node("line", { x1: x, x2: x, y1: y + 6, y2: base, stroke: "var(--accent)", "stroke-opacity": .3, "stroke-width": 1 }));
+      svg.append(node("circle", { cx: x, cy: y, r: 3.6, fill: "var(--accent)" }));
+      const lab = node("text", { x: x, y: base + 15, "text-anchor": x > W * .82 ? "end" : x < W * .08 ? "start" : "middle", fill: "var(--ink-3)" });
+      lab.textContent = "+" + qtyStr(addQty);
+      svg.append(lab);
     }
+
+    const ax = node("line", { x1: L, x2: W - R, y1: base, y2: base, stroke: "var(--rule)", "stroke-width": 1 });
+    svg.append(ax);
   }
 
-  /* ---------------------------------------------------------------
-     recompute — one pass, everything downstream of the fills
-  --------------------------------------------------------------- */
+  /* ───────────────────────────────────────────────────────────
+     recompute — one pass over everything downstream of the fills
+  ─────────────────────────────────────────────────────────── */
 
   function recompute() {
-    const fills = live();
-    const avg = average(fills);
-    const qty = totalQty(fills);
-    const mult = state.mult > 0 ? state.mult : 100;
-    const cash = totalCost(fills) * mult;
+    const book = live();
+    const avg  = average(book);
+    const qty  = totalQty(book);
+    const mult = currentMult();
+    const cash = totalCost(book) * mult;
     const mark = num(state.mark);
     const strike = num(state.strike);
 
-    // --- position
-    $("#avg").innerHTML = heroPrice(avg);
-    $("#qty").textContent = qty ? qty.toLocaleString("en-US", { maximumFractionDigits: 2 }) : "0";
-    $("#cost").textContent = qty ? money0(cash) : "—";
-    $("#cost-sub").textContent = qty ? plural(fills.length, "fill") : "premium paid";
-    $("#risk").textContent = qty ? money0(cash) : "—";
+    /* ── 01 position ─────────────────────────────────────── */
+    $("#avg").innerHTML = headlineFig(avg);
+    $("#of").innerHTML = qty
+      ? "across <b>" + qtyStr(qty) + "</b> " + (qty === 1 ? "contract" : "contracts") + " · <b>" + money0(cash) + "</b> committed"
+      : "no fills yet";
     $("#mult-note").textContent = "×" + mult + " per contract";
+    $("#cost").textContent = qty ? money0(cash) : "—";
+    $("#cost-sub").textContent = qty ? plural(book.length, "fill") : "premium paid";
+    $("#risk").textContent = qty ? money0(cash) : "—";
+
+    // composition: one segment per fill, weighted by capital, dearest darkest
+    const comp = $("#comp"), key = $("#comp-r");
+    if (book.length) {
+      const cost = totalCost(book);
+      const prices = book.map(f => f.price);
+      const lo = Math.min(...prices), hi = Math.max(...prices), span = hi - lo;
+      comp.classList.remove("empty");
+      comp.replaceChildren(...book.map(f => {
+        const s = document.createElement("span");
+        s.style.flex = (f.price * f.qty / cost) + " 0 0";
+        s.style.opacity = span > 0 ? (0.35 + 0.65 * ((f.price - lo) / span)).toFixed(3) : "0.8";
+        s.title = "$" + px(f.price) + " × " + qtyStr(f.qty) + " — " + (f.price * f.qty / cost * 100).toFixed(0) + "%";
+        return s;
+      }));
+      key.textContent = book.length > 1 ? "$" + px(lo) + " – $" + px(hi) : "$" + px(lo);
+    } else {
+      comp.classList.add("empty");
+      comp.replaceChildren();
+      key.textContent = "";
+    }
 
     const plEl = $("#pl"), beEl = $("#be");
-    plEl.className = "v num"; beEl.className = "v num";
+    plEl.className = "val num"; beEl.className = "val num";
     if (avg != null && mark != null && mark >= 0) {
       const pl = (mark - avg) * qty * mult;
       plEl.textContent = signed(pl);
@@ -659,148 +699,136 @@
       $("#pl-sub").textContent = pct((mark - avg) / avg) + " on premium";
       if (mark > 0) {
         const need = (avg - mark) / mark;
-        beEl.textContent = need <= 0 ? "clear" : pct(need, 0).replace("+", "+");
+        beEl.textContent = need <= 0 ? "clear" : pct(need, 0);
         beEl.classList.add(need <= 0 ? "up" : "down");
-        $("#be-sub").textContent = need <= 0 ? "mark is above cost" : "move in the premium";
+        $("#be-sub").textContent = need <= 0 ? "the mark is above cost" : "move in the premium";
       } else {
-        beEl.textContent = "—"; $("#be-sub").textContent = "mark is zero";
+        beEl.textContent = "—"; $("#be-sub").textContent = "the mark is zero";
       }
     } else {
       plEl.textContent = "—"; $("#pl-sub").textContent = "enter a mark";
-      beEl.textContent = "—"; $("#be-sub").textContent = "from the mark";
+      beEl.textContent = "—"; $("#be-sub").textContent = "move in the premium";
     }
 
-    const rows = [];
+    const posRows = [];
     if (avg != null) {
-      rows.push(["Breakeven premium", "$" + px(avg), "strong"]);
       const beU = breakevenUnderlying(strike, avg, state.side);
       if (beU != null) {
-        rows.push([
-          "Breakeven underlying at expiry",
+        posRows.push(["Breakeven underlying at expiry",
           "$" + beU.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          " <small>" + (state.side === "put" ? "strike − premium" : "strike + premium") + "</small>"
-        ]);
+          "<s>" + (state.side === "put" ? "strike − premium" : "strike + premium") + "</s>"]);
       }
-      if (fills.length > 1) {
-        const prices = fills.map(f => f.price);
-        const first = fills[0].price, best = Math.min(...prices), worst = Math.max(...prices);
-        rows.push(["Averaged down from first fill", first > 0 ? pct((avg - first) / first) + " <small>$" + px(first) + " → $" + px(avg) + "</small>" : "—"]);
-        rows.push(["Best / worst fill", "$" + px(best) + " <small>/</small> $" + px(worst)]);
+      if (book.length > 1) {
+        const first = book[0].price;
+        posRows.push(["Basis moved since the first fill",
+          first > 0 ? pct((avg - first) / first) + "<s>$" + px(first) + " → $" + px(avg) + "</s>" : "—"]);
       }
-      rows.push(["Every 10% the premium moves", signed(0.1 * avg * qty * mult)]);
-      rows.push(["Double or zero", signed(avg * qty * mult) + " <small>/</small> " + signed(-cash)]);
     }
-    rowsInto($("#pos-rows"), rows);
+    rowsInto($("#pos-rows"), posRows);
 
-    // --- what-if
+    /* ── 03 the next buy ─────────────────────────────────── */
     const sp = num(state.sim.price), sq = num(state.sim.qty) || 0;
-    const simRows = [], vEl = $("#sim-verdict");
-    let newAvg = null;
+    const say = $("#sim-say"), simRows = [];
+    say.className = "statement";
 
     if (avg != null && sp != null && sq > 0) {
-      newAvg = (avg * qty + sp * sq) / (qty + sq);
+      const newAvg = (avg * qty + sp * sq) / (qty + sq);
       const spend = sp * sq * mult;
       const delta = newAvg - avg;
-      simRows.push(["New average", "<b>$" + px(newAvg) + "</b> <small>" + (delta <= 0 ? "−" : "+") + "$" + px(Math.abs(delta)) + "</small>", "strong"]);
-      simRows.push(["New size", (qty + sq).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " <small>contracts</small>"]);
-      simRows.push(["Extra capital", money0(spend) + " <small>total " + money0(cash + spend) + "</small>"]);
+      const share = sq / (qty + sq);
+
+      simRows.push(["New average", "<b>$" + px(newAvg) + "</b><s>" + (delta <= 0 ? "−" : "+") + "$" + px(Math.abs(delta)) + "</s>", "lead"]);
+      simRows.push(["Position after", qtyStr(qty + sq) + "<s>" + (share * 100).toFixed(0) + "% new</s>"]);
+      simRows.push(["Capital", money0(spend) + "<s>" + money0(cash + spend) + " total</s>"]);
       if (mark != null && mark > 0) {
         const was = (avg - mark) / mark, now = (newAvg - mark) / mark;
-        simRows.push(["Breakeven move after",
-          (now <= 0 ? "clear" : pct(now, 0)) + " <small>was " + (was <= 0 ? "clear" : pct(was, 0)) + "</small>"]);
-      }
-      if (sp > 0) {
-        simRows.push(["Position at that price", pct((sp - newAvg) / newAvg) + " <small>if it stalls here</small>"]);
+        simRows.push(["Breakeven move", (now <= 0 ? "clear" : pct(now, 0)) + "<s>was " + (was <= 0 ? "clear" : pct(was, 0)) + "</s>"]);
       }
 
       if (delta < 0) {
-        const share = sq / (qty + sq);
-        vEl.className = "verdict";
-        vEl.innerHTML = plural(sq, "contract") + " at <b>$" + px(sp) + "</b> pulls the average down <b>$" +
-          px(Math.abs(delta)) + "</b> to <b>$" + px(newAvg) + "</b>, for <b>" + money0(spend) + "</b> more at risk. " +
-          "The new fills would be <b>" + (share * 100).toFixed(0) + "%</b> of the position.";
+        say.innerHTML = plural(sq, "contract") + " at <b>$" + px(sp) + "</b> takes the basis down <b>$" +
+          px(Math.abs(delta)) + "</b> to <b>$" + px(newAvg) + "</b>, and puts <b>" + money0(spend) + "</b> more at risk.";
       } else if (delta > 0) {
-        vEl.className = "verdict warn";
-        vEl.innerHTML = "This is averaging <b>up</b>. The average rises <b>$" + px(delta) + "</b> to <b>$" + px(newAvg) +
-          "</b> and <b>" + money0(spend) + "</b> more is on the line.";
+        say.className = "statement flag";
+        say.innerHTML = "That is averaging <em>up</em>. The basis rises <b>$" + px(delta) + "</b> to <b>$" +
+          px(newAvg) + "</b>, with <b>" + money0(spend) + "</b> more at risk.";
       } else {
-        vEl.className = "verdict mute";
-        vEl.textContent = "Same price as the average. Size changes, cost basis does not.";
+        say.innerHTML = "Same price as the basis. The size changes, the average does not.";
       }
+      drawCurve(avg, qty, sp, sq);
     } else if (avg == null && sp != null && sq > 0) {
-      newAvg = sp;
-      simRows.push(["New average", "<b>$" + px(sp) + "</b>", "strong"]);
-      simRows.push(["Extra capital", money0(sp * sq * mult)]);
-      vEl.className = "verdict mute";
-      vEl.textContent = "No fills yet, so this would be the whole position.";
+      simRows.push(["Opening average", "<b>$" + px(sp) + "</b>", "lead"]);
+      simRows.push(["Capital", money0(sp * sq * mult)]);
+      say.innerHTML = "No fills yet, so this would be the whole position.";
+      drawCurve(null, 0, sp, sq);
     } else {
-      vEl.className = "verdict mute";
-      vEl.textContent = avg == null ? "Add a fill first, then model the next buy." : "Enter a price to model the next buy.";
+      say.innerHTML = avg == null
+        ? "Add a fill, then model the next buy against it."
+        : "Enter a price to model the next buy.";
+      drawCurve(avg, qty, sp, sq);
     }
     rowsInto($("#sim-rows"), simRows);
     $("#commit").disabled = !(sp != null && sq > 0);
-    drawCurve(avg, qty, sp, sq);
 
-    // presets: half, same, double the current size, at the simulated price
-    const chips = $("#sim-chips");
+    // size presets, scaled to the position rather than a fixed ladder
+    const presets = $("#presets");
+    presets.replaceChildren(el("span", null, "Size"));
     if (qty > 0) {
-      const opts = [...new Set([1, Math.max(1, Math.round(qty / 2)), qty, qty * 2])].filter(n => n > 0).slice(0, 4);
-      chips.replaceChildren(...opts.map(n => {
-        const b = el("button", "chip", "+" + n);
+      [...new Set([1, Math.max(1, Math.round(qty / 2)), qty, qty * 2])].sort((a, b) => a - b).forEach(n => {
+        const b = el("button", null, "+" + qtyStr(n));
         b.type = "button";
         b.addEventListener("click", () => { state.sim.qty = n; $("#sim-qty").value = n; recompute(); save(); });
-        return b;
-      }));
-    } else chips.replaceChildren();
+        presets.append(b);
+      });
+      presets.hidden = false;
+    } else presets.hidden = true;
 
-    // --- solver
+    /* ── 04 target ───────────────────────────────────────── */
     const tgt = num(state.solve.target), bp = num(state.solve.price);
-    const sv = $("#solve-verdict"), solveRows = [];
+    const sv = $("#solve-say"), solveRows = [];
+    sv.className = "statement";
+
     if (avg == null || !(qty > 0)) {
-      sv.className = "verdict mute";
-      sv.textContent = "Add a fill first — there is no average to move yet.";
+      sv.innerHTML = "Add a fill — there is no average to move yet.";
     } else if (tgt == null || bp == null) {
-      sv.className = "verdict mute";
-      sv.textContent = "Say where you want the average and what you can buy at.";
+      sv.innerHTML = "Name the average you want and the price you can get.";
     } else if (tgt >= avg && bp >= avg) {
-      sv.className = "verdict warn";
-      sv.innerHTML = "Buying at <b>$" + px(bp) + "</b> can only raise an average of <b>$" + px(avg) + "</b>. Nothing gets you to <b>$" + px(tgt) + "</b>.";
+      sv.className = "statement flag";
+      sv.innerHTML = "Buying at <b>$" + px(bp) + "</b> can only raise a basis of <b>$" + px(avg) +
+        "</b>. Nothing reaches <b>$" + px(tgt) + "</b>.";
     } else if (bp >= tgt) {
-      sv.className = "verdict warn";
-      sv.innerHTML = "Every contract at <b>$" + px(bp) + "</b> drags the average toward <b>$" + px(bp) + "</b> and no further. <b>$" +
-        px(tgt) + "</b> is on the wrong side of it — you would need a fill under the target.";
+      sv.className = "statement flag";
+      sv.innerHTML = "Every contract at <b>$" + px(bp) + "</b> drags the basis toward <b>$" + px(bp) +
+        "</b> and no further. <b>$" + px(tgt) + "</b> sits on the wrong side of it.";
     } else {
       const exact = solveQty(avg, qty, bp, tgt);
       if (exact == null) {
-        sv.className = "verdict mute";
-        sv.textContent = "Nothing to do — the average is already there.";
+        sv.innerHTML = "Nothing to do — the basis is already there.";
       } else {
         const n = Math.ceil(exact - 1e-9);
         const landed = (avg * qty + bp * n) / (qty + n);
         const spend = bp * n * mult;
-        sv.className = "verdict";
-        sv.innerHTML = "Buy <b>" + plural(n, "contract") + "</b> at <b>$" + px(bp) + "</b> for <b>" + money0(spend) +
-          "</b>, landing at <b>$" + px(landed) + "</b>.";
-        solveRows.push(["Exact solution", exact.toFixed(2) + " <small>contracts</small>"]);
-        solveRows.push(["Rounded up", n.toLocaleString("en-US") + " <small>→ $" + px(landed) + "</small>", "strong"]);
-        solveRows.push(["Capital needed", money0(spend) + " <small>total " + money0(cash + spend) + "</small>"]);
-        solveRows.push(["Position after", (qty + n).toLocaleString("en-US", { maximumFractionDigits: 2 }) + " <small>contracts, " + (n / (qty + n) * 100).toFixed(0) + "% new</small>"]);
+        sv.innerHTML = "<b>" + plural(n, "contract") + "</b> at <b>$" + px(bp) + "</b> — <b>" + money0(spend) +
+          "</b> — lands the basis at <b>$" + px(landed) + "</b>.";
+        solveRows.push(["Contracts", n.toLocaleString("en-US") + "<s>" + exact.toFixed(2) + " exact</s>", "lead"]);
+        solveRows.push(["Capital", money0(spend) + "<s>" + money0(cash + spend) + " total</s>"]);
+        solveRows.push(["Position after", qtyStr(qty + n) + "<s>" + (n / (qty + n) * 100).toFixed(0) + "% new</s>"]);
       }
     }
     rowsInto($("#solve-rows"), solveRows);
   }
 
-  /* ---------------------------------------------------------------
+  /* ───────────────────────────────────────────────────────────
      wiring
-  --------------------------------------------------------------- */
+  ─────────────────────────────────────────────────────────── */
 
   const bind = (sel, path, cast = v => v) => {
-    const node = $(sel);
-    const [a, b] = path.split(".");
+    const node = $(sel), [a, b] = path.split(".");
     node.value = b ? state[a][b] : state[a];
     node.addEventListener("input", () => {
       const v = cast(node.value);
       if (b) state[a][b] = v; else state[a] = v;
+      if (path === "mult") renderFills();     // the cost column is denominated in it
       recompute(); save();
     });
   };
@@ -816,48 +844,43 @@
   $("#commit").addEventListener("click", () => {
     const p = num(state.sim.price), q = num(state.sim.qty);
     if (p == null || !(q > 0)) return;
-    // drop the placeholder row if it was never filled in
-    if (state.fills.length === 1 && !live().length) state.fills = [];
+    if (state.fills.length === 1 && !live().length) state.fills = [];   // drop the untouched placeholder
     state.fills.push({ price: String(p), qty: String(q) });
     renderFills(); recompute(); save();
   });
 
-  // theme
-  const themeKey = "basis.theme";
   const setTheme = t => {
     document.documentElement.dataset.theme = t;
     document.querySelectorAll("[data-theme-set]").forEach(b =>
       b.setAttribute("aria-pressed", String(b.dataset.themeSet === t)));
-    try { localStorage.setItem(themeKey, t); } catch (_) {}
+    try { localStorage.setItem("basis.theme", t); } catch (_) {}
+    recompute();                              // the curve paints with theme colours
   };
   document.querySelectorAll("[data-theme-set]").forEach(b =>
     b.addEventListener("click", () => setTheme(b.dataset.themeSet)));
-  setTheme(localStorage.getItem(themeKey) || "auto");
+  setTheme(localStorage.getItem("basis.theme") || "auto");
 
   renderFills();
   recompute();
 
-  /* ---------------------------------------------------------------
-     the check. one function, asserts only, no framework.
-  --------------------------------------------------------------- */
+  /* ───────────────────────────────────────────────────────────
+     the check. one function, assertions only, no framework.
+  ─────────────────────────────────────────────────────────── */
 
   const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
   window.basisCheck = function basisCheck() {
     const ok = (cond, msg) => { if (!cond) throw new Error("FAIL: " + msg); };
     const f = (price, qty) => ({ price, qty });
 
-    // the worked example from the README
-    ok(near(average([f(1.50, 1), f(1.00, 1)]), 1.25), "1.50 + 1.00 averages 1.25");
-    // weighting is by contracts, not by fill count
+    ok(near(average([f(1.50, 1), f(1.00, 1)]), 1.25), "1.50 and 1.00 average 1.25");
     ok(near(average([f(1.00, 10), f(2.00, 1)]), 12 / 11), "ten at 1.00 and one at 2.00 is not 1.50");
     ok(near(average([f(2.00, 1), f(1.00, 10)]), 12 / 11), "order does not matter");
     ok(average([]) === null && average([f(1, 0)]) === null, "no contracts, no average");
     ok(near(average([f(0.05, 3)]), 0.05), "a single fill averages itself");
-    // fractional and large books
     ok(near(average([f(1, 1), f(2, 1), f(3, 1)]), 2), "equal weights");
     ok(near(totalCost([f(1.5, 2), f(0.5, 4)]), 5), "cost is price times contracts");
 
-    // the average always sits between the cheapest and dearest fill
+    // the average always lands between the cheapest and dearest fill
     for (let i = 0; i < 200; i++) {
       const book = Array.from({ length: 1 + (i % 5) }, () =>
         f(Math.random() * 5, 1 + Math.floor(Math.random() * 20)));
@@ -865,32 +888,30 @@
       ok(a >= lo - 1e-12 && a <= hi + 1e-12, "average stays inside the range of fills");
     }
 
-    // solver round-trips against the forward calculation
+    // the solver round-trips against the forward calculation
     ok(near(solveQty(1.50, 1, 1.00, 1.25), 1), "one at 1.00 halves 1.50 to 1.25");
     for (let i = 0; i < 200; i++) {
       const avg0 = 0.5 + Math.random() * 4, q0 = 1 + Math.floor(Math.random() * 30);
       const p = Math.random() * avg0, t = p + (avg0 - p) * (0.05 + Math.random() * 0.9);
       const n = solveQty(avg0, q0, p, t);
       ok(n > 0, "a reachable target has a positive solution");
-      ok(near((avg0 * q0 + p * n) / (q0 + n), t, 1e-9), "solved size lands exactly on the target");
+      ok(near((avg0 * q0 + p * n) / (q0 + n), t, 1e-9), "the solved size lands exactly on the target");
     }
-    // unreachable targets refuse rather than returning nonsense
     ok(solveQty(1.50, 1, 1.00, 1.00) === null, "the buy price itself needs infinite contracts");
     ok(solveQty(1.50, 1, 1.00, 0.90) === null, "cannot get below the price you are buying at");
     ok(solveQty(1.50, 1, 1.00, 1.60) === null, "cannot raise the average by buying cheaper");
-    ok(solveQty(1.00, 1, 2.00, 1.50) > 0, "averaging up has a solution too");
+    ok(solveQty(1.00, 1, 2.00, 1.50) > 0, "averaging up solves too");
     ok(solveQty(1.50, 0, 1.00, 1.25) === null, "no position, nothing to solve");
 
-    // rounding up a solution never overshoots past the target
+    // rounding the solution up never overshoots the target
     for (let i = 0; i < 200; i++) {
       const avg0 = 1 + Math.random() * 3, q0 = 1 + Math.floor(Math.random() * 20);
       const p = Math.random() * avg0, t = p + (avg0 - p) * (0.05 + Math.random() * 0.9);
       const n = Math.ceil(solveQty(avg0, q0, p, t) - 1e-9);
-      const landed = (avg0 * q0 + p * n) / (q0 + n);
-      ok(landed <= t + 1e-9, "rounding contracts up lands at or under the target");
+      ok((avg0 * q0 + p * n) / (q0 + n) <= t + 1e-9, "rounding contracts up lands at or under the target");
     }
 
-    // adding at a lower price always lowers the average, and never past the price
+    // adding below the average always lowers it, and never past the price
     for (let i = 0; i < 200; i++) {
       const avg0 = 1 + Math.random() * 3, q0 = 1 + Math.floor(Math.random() * 20);
       const p = Math.random() * avg0, n = 1 + Math.floor(Math.random() * 50);
@@ -898,11 +919,11 @@
       ok(a1 < avg0 + 1e-12 && a1 > p - 1e-12, "the curve is monotone and bounded by the price");
     }
 
-    ok(near(breakevenUnderlying(6000, 1.25, "call"), 6001.25), "call breaks even above the strike");
-    ok(near(breakevenUnderlying(6000, 1.25, "put"), 5998.75), "put breaks even below the strike");
+    ok(near(breakevenUnderlying(6000, 1.25, "call"), 6001.25), "a call breaks even above the strike");
+    ok(near(breakevenUnderlying(6000, 1.25, "put"), 5998.75), "a put breaks even below the strike");
     ok(breakevenUnderlying(null, 1.25, "call") === null, "no strike, no underlying breakeven");
 
-    console.log("%cbasisCheck: all assertions passed", "color:#3DBE85;font-weight:600");
+    console.log("%cbasisCheck — all assertions passed", "color:#3FBE87;font-weight:600");
     return true;
   };
 })();
