@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="300" viewBox="0 0 380 300" role="img" aria-label="BASIS. Average cost 1.25 from fills at 1.50 and 1.00, with the averaging-down curve flattening toward the buy price.">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0E1116"/>
+      <stop offset="1" stop-color="#1B212C"/>
+    </linearGradient>
+    <linearGradient id="cfill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5C9BFF" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#5C9BFF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="cframe"><rect width="380" height="300" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#cframe)" font-family="ui-monospace, 'SF Mono', SFMono-Regular, Menlo, monospace">
+    <rect width="380" height="300" fill="url(#cbg)"/>
+    <g stroke="#FFFFFF" stroke-opacity="0.05" stroke-width="1.2">
+      <path d="M0 64H380M0 118H380M0 172H380M0 226H380"/>
+    </g>
+
+    <text x="28" y="52" font-size="21" font-weight="700" letter-spacing="6.5" fill="#FFFFFF">BASIS</text>
+    <text x="132" y="52" font-size="21" font-weight="700" fill="#5C9BFF">.</text>
+
+    <text x="28" y="82" font-size="9.5" font-weight="700" letter-spacing="1.8" fill="#767E8B">AVERAGE COST</text>
+    <text x="28" y="120" font-size="38" font-weight="600" fill="#F4F6F9">$1.25</text>
+
+    <g font-size="11" fill="#767E8B">
+      <text x="28" y="146">$1.50 &#215; 1</text>
+      <text x="104" y="146">+</text>
+      <text x="120" y="146">$1.00 &#215; 1</text>
+    </g>
+
+    <!-- the curve, flattening toward the buy price -->
+    <line x1="28" y1="262" x2="352" y2="262" stroke="#5C9BFF" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="3 4"/>
+    <path d="M32 176L62 218L92 232L122 240L152 245L182 249L212 252L242 254L282 256L352 258L352 276L32 276Z" fill="url(#cfill)"/>
+    <path d="M32 176L62 218L92 232L122 240L152 245L182 249L212 252L242 254L282 256L352 258"
+          fill="none" stroke="#5C9BFF" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="32" cy="176" r="4" fill="#0E1116" stroke="#5C9BFF" stroke-width="2.5"/>
+    <circle cx="62" cy="218" r="4" fill="#0E1116" stroke="#5C9BFF" stroke-width="2.5"/>
+    <text x="352" y="288" text-anchor="end" font-size="9" fill="#767E8B">CONTRACTS ADDED</text>
+  </g>
+</svg>
