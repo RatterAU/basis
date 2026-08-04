@@ -14,24 +14,27 @@
     --rule:#E4E1DB; --rule-2:#EFEDE8;
     --accent:#0B4FC4; --accent-2:#0B4FC410; --accent-3:#0B4FC426;
     --down:#B33325;
+    --curve-fill:.07; --comp-floor:.35;
     --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
     --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --gut: 40px;
   }
   html[data-theme="dark"] {
     color-scheme: dark;
-    --paper:#0B0D11; --ink:#F2F4F7; --ink-2:#C3C9D2; --ink-3:#868F9C; --ink-4:#5C6470;
-    --rule:#1E232B; --rule-2:#171B21;
-    --accent:#6EA5FF; --accent-2:#6EA5FF12; --accent-3:#6EA5FF33;
-    --down:#F07C6E;
+    --paper:#12151A; --ink:#F4F6F9; --ink-2:#C6CDD8; --ink-3:#A2ACBA; --ink-4:#8390A0;
+    --rule:#303845; --rule-2:#232A34;
+    --accent:#7FB2FF; --accent-2:#7FB2FF1A; --accent-3:#7FB2FF40;
+    --down:#FF8C7E;
+    --curve-fill:.14; --comp-floor:.5;
   }
   @media (prefers-color-scheme: dark) {
     html[data-theme="auto"] {
       color-scheme: dark;
-      --paper:#0B0D11; --ink:#F2F4F7; --ink-2:#C3C9D2; --ink-3:#868F9C; --ink-4:#5C6470;
-      --rule:#1E232B; --rule-2:#171B21;
-      --accent:#6EA5FF; --accent-2:#6EA5FF12; --accent-3:#6EA5FF33;
-      --down:#F07C6E;
+      --paper:#12151A; --ink:#F4F6F9; --ink-2:#C6CDD8; --ink-3:#A2ACBA; --ink-4:#8390A0;
+      --rule:#303845; --rule-2:#232A34;
+      --accent:#7FB2FF; --accent-2:#7FB2FF1A; --accent-3:#7FB2FF40;
+      --down:#FF8C7E;
+      --curve-fill:.14; --comp-floor:.5;
     }
   }
 
@@ -81,7 +84,7 @@
   .sec-h { display:flex; align-items:baseline; gap:12px; margin-bottom:24px; }
   .sec-h .idx { font-family:var(--mono); font-size:10.5px; font-weight:600; color:var(--accent); letter-spacing:.1em; }
   .sec-h h2 { margin:0; font-size:11px; font-weight:700; letter-spacing:.19em; text-transform:uppercase; color:var(--ink-2); }
-  .sec-h .aside { margin-left:auto; font-size:12px; color:var(--ink-4); display:flex; align-items:baseline; gap:4px; }
+  .sec-h .aside { margin-left:auto; font-size:12px; color:var(--ink-3); display:flex; align-items:baseline; gap:4px; }
 
   /* ── the number ──────────────────────────────────────────── */
   .headline { display:flex; align-items:baseline; gap:18px; flex-wrap:wrap; }
@@ -99,14 +102,14 @@
   /* ── ledger ──────────────────────────────────────────────── */
   .ledger { width:100%; border-collapse:collapse; table-layout:fixed; }
   .ledger th {
-    font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-4);
+    font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3);
     text-align:right; padding:0 0 9px; border-bottom:1px solid var(--rule);
   }
   .ledger th.l { text-align:left; width:26px; }
   .ledger th.x { width:30px; }
   .ledger td { padding:0; border-bottom:1px solid var(--rule-2); }
   .ledger tr.void td { color:var(--ink-4); }
-  td.idx { font-family:var(--mono); font-size:11px; color:var(--ink-4); vertical-align:middle; }
+  td.idx { font-family:var(--mono); font-size:11px; color:var(--ink-3); vertical-align:middle; }
   td.cell input {
     width:100%; border:0; background:none; outline:0; color:var(--ink); text-align:right;
     font-family:var(--mono); font-size:16px; font-variant-numeric:tabular-nums; letter-spacing:-.01em;
@@ -114,8 +117,8 @@
   }
   td.cell input::-webkit-outer-spin-button, td.cell input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
   td.cell input:focus { background:var(--accent-2); box-shadow:inset 0 -1.5px 0 var(--accent); }
-  td.cell input::placeholder { color:var(--ink-4); opacity:.45; }
-  td.mult { font-family:var(--mono); font-size:12px; color:var(--ink-4); text-align:center; width:18px; vertical-align:middle; }
+  td.cell input::placeholder { color:var(--ink-4); opacity:.75; }
+  td.mult { font-family:var(--mono); font-size:12px; color:var(--ink-3); text-align:center; width:18px; vertical-align:middle; }
   td.val { text-align:right; font-family:var(--mono); font-size:14px; color:var(--ink-2); font-variant-numeric:tabular-nums; vertical-align:middle; }
   td.rm { text-align:right; vertical-align:middle; }
   .rm button {
@@ -126,7 +129,7 @@
   .rm button:hover { color:var(--down); }
   .foot { display:flex; align-items:center; gap:18px; padding-top:16px; }
   .foot .fill { flex:1; }
-  .void-note { font-size:12.5px; color:var(--ink-4); padding-top:16px; }
+  .void-note { font-size:12.5px; color:var(--ink-3); padding-top:16px; }
 
   .link-btn {
     font:inherit; font-size:12.5px; font-weight:600; border:0; background:none; padding:0;
@@ -140,7 +143,7 @@
   /* ── inputs ──────────────────────────────────────────────── */
   .meta { display:flex; flex-wrap:wrap; gap:30px; }
   .u-field { display:flex; flex-direction:column; gap:4px; }
-  .u-field label { font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-4); }
+  .u-field label { font-size:9.5px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; color:var(--ink-3); }
   .u-in { display:flex; align-items:baseline; gap:3px; border-bottom:1px solid var(--rule); padding-bottom:5px; transition:border-color .15s; }
   .u-in:focus-within { border-bottom-color:var(--accent); }
   .u-in .pre { font-family:var(--mono); font-size:13px; color:var(--ink-4); }
@@ -150,7 +153,7 @@
     -moz-appearance:textfield;
   }
   .u-in input::-webkit-outer-spin-button, .u-in input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-  .u-in input::placeholder { color:var(--ink-4); opacity:.6; }
+  .u-in input::placeholder { color:var(--ink-4); opacity:.8; }
   /* the multiplier lives in the section header, sized to its own value */
   .inline-in { font-family:var(--mono); font-size:12px; color:var(--ink-3); border:0; background:none;
     border-bottom:1px solid var(--rule); width:34px; text-align:center; padding:0 0 1px; outline:0;
@@ -168,16 +171,16 @@
   .rows .r { display:flex; align-items:baseline; gap:14px; padding:10px 0; border-top:1px solid var(--rule-2); font-size:13.5px; color:var(--ink-3); }
   .rows .r:first-child { border-top:0; }
   .rows .r .v { margin-left:auto; font-family:var(--mono); font-size:14.5px; color:var(--ink); font-variant-numeric:tabular-nums; letter-spacing:-.015em; }
-  .rows .r .v s { text-decoration:none; color:var(--ink-4); font-size:12.5px; margin-left:8px; }
+  .rows .r .v s { text-decoration:none; color:var(--ink-3); font-size:12.5px; margin-left:8px; }
 
   /* ── curve ───────────────────────────────────────────────── */
   figure { margin:32px 0 0; }
   svg.curve { display:block; width:100%; height:auto; overflow:visible; }
   svg.curve text { font-family:var(--mono); font-size:9.5px; }
-  figcaption { font-size:11.5px; color:var(--ink-4); margin-top:12px; max-width:46ch; }
+  figcaption { font-size:11.5px; color:var(--ink-3); margin-top:12px; max-width:46ch; }
 
   footer { border-top:1px solid var(--rule); margin-top:12px; padding-top:20px; display:flex; gap:34px; flex-wrap:wrap; }
-  footer p { margin:0; font-size:12.5px; line-height:1.6; color:var(--ink-4); max-width:56ch; }
+  footer p { margin:0; font-size:12.5px; line-height:1.6; color:var(--ink-3); max-width:56ch; }
   footer a { color:var(--ink-3); text-underline-offset:2px; }
   footer a:hover { color:var(--accent); }
   footer code, kbd { font-family:var(--mono); font-size:11.5px; color:var(--ink-3); }
@@ -494,7 +497,7 @@
   // attribute is not reliable outside Chrome.
   const node = (t, a) => {
     const n = document.createElementNS(SVG, t);
-    for (const k in a) (k === "fill" || k === "stroke") ? n.style.setProperty(k, a[k]) : n.setAttribute(k, a[k]);
+    for (const k in a) /^(fill|stroke)(-opacity)?$/.test(k) ? n.style.setProperty(k, a[k]) : n.setAttribute(k, a[k]);
     return n;
   };
 
@@ -532,7 +535,7 @@
       d += (i ? "L" : "M") + X(n).toFixed(2) + " " + Y(at(n)).toFixed(2);
     }
     svg.append(node("path", { d: d + "L" + X(maxN) + " " + base + "L" + X(0) + " " + base + "Z",
-      fill: "var(--accent)", "fill-opacity": .07 }));
+      fill: "var(--accent)", "fill-opacity": "var(--curve-fill)" }));
     svg.append(node("path", { d, fill: "none", stroke: "var(--accent)", "stroke-width": 1.8, "stroke-linejoin": "round" }));
 
     // where it starts
@@ -578,11 +581,13 @@
       const cost = totalCost(book);
       const prices = book.map(f => f.price);
       const lo = Math.min(...prices), span = Math.max(...prices) - lo;
+      // the dimmest segment still has to read against the paper, which differs by theme
+      const floor = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--comp-floor")) || 0.35;
       comp.classList.remove("empty");
       comp.replaceChildren(...book.map(f => {
         const s = document.createElement("span");
         s.style.flex = (f.price * f.qty / cost) + " 0 0";
-        s.style.opacity = span > 0 ? (0.35 + 0.65 * ((f.price - lo) / span)).toFixed(3) : "0.8";
+        s.style.opacity = span > 0 ? (floor + (1 - floor) * ((f.price - lo) / span)).toFixed(3) : "0.85";
         s.title = "$" + px(f.price) + " × " + qtyStr(f.qty) + " — " + (f.price * f.qty / cost * 100).toFixed(0) + "% of capital";
         return s;
       }));
