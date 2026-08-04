@@ -20,7 +20,7 @@ You are down on the position and the fill is right there. What does taking it ac
 
 <br>
 
-![One file](https://img.shields.io/badge/one_file-48_KB-0B1B33?style=flat-square)
+![One file](https://img.shields.io/badge/one_file-40_KB-0B1B33?style=flat-square)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-1F7A4D?style=flat-square)
 ![No build](https://img.shields.io/badge/build_step-none-1F7A4D?style=flat-square)
 ![MIT](https://img.shields.io/badge/licence-MIT-555?style=flat-square)
@@ -28,14 +28,14 @@ You are down on the position and the fill is right there. What does taking it ac
 
 <br>
 
-[The number](#the-number) · [The next buy](#the-next-buy) · [Target average](#target-average) · [Reading the position](#reading-the-position) · [Under the hood](#under-the-hood)
+[The number](#the-number) · [The next buy](#the-next-buy) · [Target average](#target-average) · [What it does not do](#what-it-deliberately-does-not-do) · [Under the hood](#under-the-hood)
 
 </div>
 
 <br>
 
 <div align="center">
-  <img src="docs/light.png" width="920" alt="BASIS in light mode: an average cost of $0.8933 across six contracts with the composition bar beneath it, the key figures row, the fills ledger, and on the right the next-buy panel with its curve and the target solver">
+  <img src="docs/light.png" width="920" alt="BASIS in light mode: an average cost of $0.8933 across six contracts with the composition bar beneath it, the fills ledger, and on the right the next-buy panel with its curve">
   <br>
   <sub>Three fills, six contracts, one number. Everything to the right of the rule is what the next buy would do to it.</sub>
 </div>
@@ -52,7 +52,7 @@ You are down on the position and the fill is right there. What does taking it ac
 <td width="38%" valign="top" align="center">
   <img src="docs/mobile.png" width="62%" alt="BASIS on a phone, the columns stacked and the ledger reflowed">
   <br>
-  <sub><b>On a phone</b> the columns stack and the ledger sheds its share column. Down to 360px.</sub>
+  <sub><b>On a phone</b> the columns stack and the ledger stays whole. Down to 360px.</sub>
 </td>
 </tr>
 </table>
@@ -79,7 +79,7 @@ Under the headline is the **composition bar** — one segment per fill, width by
 
 ## The next buy
 
-The right-hand column models a buy without committing it. Price, size, and you get the new average, what the position becomes, the extra capital, and — the one that matters — where breakeven moves to.
+The right-hand column models a buy without committing it. Price, size, and you get the new average, the drop it buys you, what the position becomes and what it costs. Nothing is written to the ledger until you say so.
 
 > 4 contracts at **$0.55** takes the basis down **$0.1373** to **$0.756**, and puts **$220** more at risk.
 
@@ -107,20 +107,13 @@ You get the whole number of contracts, rounded **up** so you land at or under th
 
 It also refuses honestly. Ask for an average below the price you are buying at and it tells you why that is impossible, rather than returning a plausible-looking number.
 
-## Reading the position
+## What it deliberately does not do
 
-| | |
-|---|---|
-| **Average cost** | The headline, to the precision that actually exists — dollars at full weight, the sub-cent tail stepped back. |
-| **Composition** | One segment per fill, by capital, dearest darkest. What the basis is actually made of. |
-| **Capital in** | Premium × contracts × multiplier. What left the account. |
-| **Open P/L** | Against a mark you type, in dollars and as a percentage of premium. |
-| **To break even** | How far the *premium* has to move from the mark. Not the underlying. |
-| **At risk** | Equal to capital in, and said plainly, because on a long option it always is. |
-| **Breakeven underlying** | Optional. Give it a strike and a side: `strike + premium` for a call, `strike − premium` for a put. |
-| **Basis moved** | How far the average has travelled from the first fill. |
+No mark, no live P/L, no greeks, no expiry payoff, no order entry, no broker connection. Four screens of that already exist and your platform has one of them open.
 
-The multiplier is a field, not a constant. Leave it at 100 for US equity options, set it to 1 and it averages anything else — shares, crypto, a stack of the same thing bought at different prices. The maths does not care what the contract is.
+This answers one question — *what is my basis, and what does the next buy do to it* — and it answers it without asking you for anything it does not need. Price, contracts, done.
+
+The multiplier is the one knob, and it sits in the header rather than in your way. Leave it at 100 for US equity options, set it to 1 and it averages anything else — shares, crypto, a stack of the same thing bought at different prices. The maths does not care what the contract is.
 
 ## Running it yourself
 
@@ -138,19 +131,13 @@ Sanity-check the maths anytime: open the console and run `basisCheck()`. It asse
 
 | | |
 |---|---|
-| **Size** | one file, ~48 KB, zero dependencies |
+| **Size** | one file, ~40 KB, zero dependencies |
 | **Storage** | `localStorage`, on your machine. No account, no server, nothing leaves the page |
-| **Input** | any number of fills, fractional sizes allowed, edited in place |
+| **Input** | price and contracts. Any number of fills, fractional sizes allowed, edited in place |
 | **Keyboard** | <kbd>Enter</kbd> adds a fill · <kbd>⌫</kbd> on an empty row removes it · <kbd>↑</kbd><kbd>↓</kbd> move between rows |
 | **Theme** | light and dark, system by default, remembered |
 | **Mobile** | responsive to 360px |
 | **Check** | `basisCheck()` in the console, assertions only |
-
-## What this is not
-
-No chains, no greeks, no expiry payoff diagram, no order entry, no broker connection. It does not know what you are holding and it does not fetch a price — the mark is a number you type, because the moment it starts polling a free feed it inherits every way that feed can be stale or wrong.
-
-It is one calculation done properly, with the consequences of it made legible.
 
 ## Fine print
 
