@@ -10,6 +10,15 @@ You are down on the position and the fill is right there. What does taking it ac
 
 <br>
 
+<picture>
+  <source srcset="https://github.com/RatterAU/basis/raw/main/docs/promo/basis-film.avif" type="image/avif">
+  <img src="docs/promo/basis-film.jpg" width="100%" alt="BASIS in 39 seconds, filmed on the real page. Ten contracts at $1.00 and one at $2.00 don't average $1.50: they average $1.09. Enter your fills, 1.50 times 1, 1.00 times 2, 0.62 times 3, and the average is $0.8933 across 6 contracts, $536 committed. Model the next buy before you take it: 4 contracts at $0.55 takes the basis down $0.1373 to $0.756 and puts $220 more at risk. Step the size up and the curve shows the first contract does the most and the tenth almost nothing. Name the average you want, $0.80 buying at $0.55, and it says 3 contracts, $165, landing at $0.7789. Ask for $0.50 and it says why that's impossible. Light and dark. No install, no signup, no account.">
+</picture>
+
+<sub>Filmed on the real page: every number is the app's own · [download it with sound](docs/promo/basis-film.mp4) (MP4, 1080p)</sub>
+
+<br>
+
 ## Try it here
 
 ### <a href="https://ratterau.github.io/basis/">https://ratterau.github.io/basis/</a>
